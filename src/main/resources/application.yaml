@@ -25,3 +25,14 @@ jwt:
   secret: dGhpcy1pcy1hLXN1cGVyLXNlY3JldC1rZXktZm9yLWp3dC1zaWduaW5nLTEyMzQ1Njc4OTA=
   accessExpiration: 900000
   refreshExpiration: 604800000
+server:
+  port: 8443
+  ssl:
+    enabled: true
+    key-store: file:C:/Users/Egork/certs/server.p12
+    key-store-password: serverPass
+    key-store-type: PKCS12
+    key-alias: server
+logging:
+  level:
+    org.springframework.security: TRACE
