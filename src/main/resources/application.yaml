@@ -1,38 +1,3 @@
 spring:
   application:
     name: "1BIB23289"
-  datasource:
-    url: jdbc:h2:mem:testdb;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
-    driver-class-name: org.h2.Driver
-    username: sa
-    password:
-  jpa:
-    hibernate:
-      ddl-auto: update
-    open-in-view: false
-    properties:
-      hibernate:
-        dialect: org.hibernate.dialect.H2Dialect
-  flyway:
-    enabled: true
-    locations: classpath:db/megration
-  h2:
-    console:
-      enabled: true
-      path: /h2-console
-
-jwt:
-  secret: dGhpcy1pcy1hLXN1cGVyLXNlY3JldC1rZXktZm9yLWp3dC1zaWduaW5nLTEyMzQ1Njc4OTA=
-  accessExpiration: 900000
-  refreshExpiration: 604800000
-server:
-  port: 8443
-  ssl:
-    enabled: true
-    key-store: file:C:/Users/Egork/certs/server.p12
-    key-store-password: serverPass
-    key-store-type: PKCS12
-    key-alias: server
-logging:
-  level:
-    org.springframework.security: TRACE
