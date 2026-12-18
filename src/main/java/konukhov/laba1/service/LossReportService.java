@@ -18,43 +18,27 @@ public class LossReportService {
         this.itemClaimRepository = itemClaimRepository;
     }
 
-    public List<LossReport> getAll() {
-        return repository.findAll();
-    }
-
-    public Optional<LossReport> getById(Long id) {
-        return repository.findById(id);
-    }
+    public List<LossReport> getAll() { return repository.findAll(); }
+    public Optional<LossReport> getById(Long id) { return repository.findById(id); }
 
     public LossReport create(LossReport report) {
+        if (report.getStatus() == null) report.setStatus("OPEN");
         return repository.save(report);
     }
 
     public Optional<LossReport> update(Long id, LossReport updated) {
         return repository.findById(id).map(existing -> {
-            if (updated.getUserId() != null) {
-                existing.setUserId(updated.getUserId());
-            }
-            if (updated.getDescription() != null) {
-                existing.setDescription(updated.getDescription());
-            }
-            if (updated.getCategory() != null) {
-                existing.setCategory(updated.getCategory());
-            }
-            if (updated.getStatus() != null) {
-                existing.setStatus(updated.getStatus());
-            }
+            if (updated.getUserId() != null) existing.setUserId(updated.getUserId());
+            if (updated.getDescription() != null) existing.setDescription(updated.getDescription());
+            if (updated.getCategory() != null) existing.setCategory(updated.getCategory());
+            if (updated.getStatus() != null) existing.setStatus(updated.getStatus());
             return repository.save(existing);
         });
     }
 
     public boolean delete(Long id) {
-        if (!repository.existsById(id)) {
-            return false;
-        }
-        if (itemClaimRepository.existsByLossReportId(id)) {
-            return false;
-        }
+        if (!repository.existsById(id)) return false;
+        if (itemClaimRepository.existsByLossReportId(id)) return false;
         repository.deleteById(id);
         return true;
     }

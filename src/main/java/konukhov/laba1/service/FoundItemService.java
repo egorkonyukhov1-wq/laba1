@@ -18,43 +18,28 @@ public class FoundItemService {
         this.itemClaimRepository = itemClaimRepository;
     }
 
-    public List<FoundItem> getAll() {
-        return repository.findAll();
-    }
-
-    public Optional<FoundItem> getById(Long id) {
-        return repository.findById(id);
-    }
+    public List<FoundItem> getAll() { return repository.findAll(); }
+    public Optional<FoundItem> getById(Long id) { return repository.findById(id); }
 
     public FoundItem create(FoundItem item) {
+        if (item.getStatus() == null) item.setStatus("FOUND");
         return repository.save(item);
     }
 
     public Optional<FoundItem> update(Long id, FoundItem updated) {
         return repository.findById(id).map(existing -> {
-            if (updated.getDescription() != null) {
-                existing.setDescription(updated.getDescription());
-            }
-            if (updated.getCategory() != null) {
-                existing.setCategory(updated.getCategory());
-            }
-            if (updated.getLocation() != null) {
-                existing.setLocation(updated.getLocation());
-            }
-            if (updated.getStatus() != null) {
-                existing.setStatus(updated.getStatus());
-            }
+            if (updated.getText() != null) existing.setText(updated.getText());
+            if (updated.getDescription() != null) existing.setDescription(updated.getDescription());
+            if (updated.getCategory() != null) existing.setCategory(updated.getCategory());
+            if (updated.getLocation() != null) existing.setLocation(updated.getLocation());
+            if (updated.getStatus() != null) existing.setStatus(updated.getStatus());
             return repository.save(existing);
         });
     }
 
     public boolean delete(Long id) {
-        if (!repository.existsById(id)) {
-            return false;
-        }
-        if (itemClaimRepository.existsByFoundItemId(id)) {
-            return false;
-        }
+        if (!repository.existsById(id)) return false;
+        if (itemClaimRepository.existsByFoundItemId(id)) return false;
         repository.deleteById(id);
         return true;
     }

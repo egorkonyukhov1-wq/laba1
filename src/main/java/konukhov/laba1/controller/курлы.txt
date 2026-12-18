@@ -1,0 +1,127 @@
+# ============ ПОЛЬЗОВАТЕЛИ /api/users ============
+
+# Список всех пользователей
+curl.exe http://localhost:8080/api/users
+
+# Один пользователь по id
+curl.exe http://localhost:8080/api/users/1
+
+# Создать пользователя → id=3
+curl.exe -X POST http://localhost:8080/api/users -H "Content-Type: application/json" -d '{\"name\": \"Sidor Sidorov\", \"email\": \"sidorov@mail.ru\", \"phone\": \"+7-900-777-88-99\"}'
+
+# Обновить одно поле у пользователя 3 (PATCH меняет только переданные поля)
+curl.exe -X PATCH http://localhost:8080/api/users/3 -H "Content-Type: application/json" -d '{\"email\": \"sidor.new@mail.ru\"}'
+
+# Удалить пользователя 3 → 204, пустой ответ
+curl.exe -X DELETE http://localhost:8080/api/users/3
+
+# ============ ОТЧЁТЫ ОБ УТЕРЕ /api/loss-reports ============
+
+# Список всех отчётов
+curl.exe http://localhost:8080/api/loss-reports
+
+# Один отчёт по id
+curl.exe http://localhost:8080/api/loss-reports/2
+
+# Создать отчёт → id=3, статус OPEN подставится сам
+curl.exe -X POST http://localhost:8080/api/loss-reports -H "Content-Type: application/json" -d '{\"userId\": 1, \"category\": \"elektronika\", \"description\": \"Poteryal zaryadku\"}'
+
+# Обновить описание отчёта 3
+curl.exe -X PATCH http://localhost:8080/api/loss-reports/3 -H "Content-Type: application/json" -d '{\"description\": \"Poteryal zaryadku ot telefona\"}'
+
+# Удалить отчёт 3
+curl.exe -X DELETE http://localhost:8080/api/loss-reports/3
+
+# ============ НАЙДЕННЫЕ ВЕЩИ /api/found-items ============
+
+# Список всех вещей
+curl.exe http://localhost:8080/api/found-items
+
+# Одна вещь по id
+curl.exe http://localhost:8080/api/found-items/3
+
+# Создать вещь → id=4, статус FOUND подставится сам
+curl.exe -X POST http://localhost:8080/api/found-items -H "Content-Type: application/json" -d '{\"category\": \"elektronika\", \"description\": \"Naushniki JBL\", \"location\": \"park\"}'
+
+# Обновить описание вещи 4
+curl.exe -X PATCH http://localhost:8080/api/found-items/4 -H "Content-Type: application/json" -d '{\"description\": \"Naushniki JBL s Torsami\"}'
+
+# Удалить вещь 4
+curl.exe -X DELETE http://localhost:8080/api/found-items/4
+
+# ============ ЗАЯВКИ /api/item-claims ============
+
+# Список всех заявок
+curl.exe http://localhost:8080/api/item-claims
+
+# Одна заявка по id
+curl.exe http://localhost:8080/api/item-claims/1
+
+# Создать заявку напрямую → id=2
+curl.exe -X POST http://localhost:8080/api/item-claims -H "Content-Type: application/json" -d '{\"lossReportId\": 2, \"foundItemId\": 2, \"evidence\": \"opishu tsvet i nakleyku\"}'
+
+# Обновить доказательства у заявки 2
+curl.exe -X PATCH http://localhost:8080/api/item-claims/2 -H "Content-Type: application/json" -d '{\"evidence\": \"novoe opisanie\"}'
+
+# Удалить заявку 2
+curl.exe -X DELETE http://localhost:8080/api/item-claims/2
+
+# ============ АКТЫ ПЕРЕДАЧИ /api/handover-records ============
+
+# Список актов (на старте пустой)
+curl.exe http://localhost:8080/api/handover-records
+
+# Прямое создание акта по неодобренной заявке 1 → 409 Conflict (норма)
+curl.exe -X POST http://localhost:8080/api/handover-records -H "Content-Type: application/json" -d '{\"claimId\": 1}'
+
+# ============ БИЗНЕС-ОПЕРАЦИИ /api/business ============
+
+# Сопоставить вещи в хранилище с открытыми отчётами по категориям
+curl.exe http://localhost:8080/api/business/matches
+
+# Подать заявку на вещь 2 по отчёту 2 (категории совпадают) → заявка id=2
+curl.exe -X POST "http://localhost:8080/api/business/claims?foundItemId=2&lossReportId=2" -H "Content-Type: application/json" -d '{\"evidence\": \"opishu tsvet\"}'
+
+# Одобрить заявку 2 и выдать вещь → вещь 2 станет HANDED_OVER, создастся акт id=1
+curl.exe -X POST "http://localhost:8080/api/business/claims/2/approve-and-handover?receiverName=Petrov"
+
+# Список актов выдачи (появится акт id=1)
+curl.exe http://localhost:8080/api/handover-records
+
+# Просмотр акта 1
+curl.exe http://localhost:8080/api/handover-records/1
+
+# Подтвердить акт передачи
+curl.exe -X PATCH http://localhost:8080/api/handover-records/1 -H "Content-Type: application/json" -d '{\"confirmed\": true}'
+
+# Закрыть отчёт 2 после выдачи → статус CLOSED
+curl.exe -X POST http://localhost:8080/api/business/claims/2/close-report
+
+# Создать заявку на вещь 3 по отчёту 2 → заявка id=3
+curl.exe -X POST "http://localhost:8080/api/business/claims?foundItemId=3&lossReportId=2" -H "Content-Type: application/json" -d '{\"evidence\": \"opishu tsvet\"}'
+
+# Отклонить заявку 3 → статус REJECTED
+curl.exe -X POST http://localhost:8080/api/business/claims/3/reject
+
+# Удалить акт передачи (после этого вещь 2 остаётся HANDED_OVER — отдельного отката нет)
+curl.exe -X DELETE http://localhost:8080/api/handover-records/1
+
+# ============ НЕГАТИВНЫЕ СЦЕНАРИИ (в конце, зависят от состояния выше) ============
+
+# Заявка на уже выданную вещь 2 → 409 Conflict
+curl.exe -X POST "http://localhost:8080/api/business/claims?foundItemId=2&lossReportId=2"
+
+# Отклонить уже обработанную заявку 2 → 409 Conflict
+curl.exe -X POST http://localhost:8080/api/business/claims/2/reject
+
+# Повторно закрыть закрытый отчёт 2 → 409 Conflict
+curl.exe -X POST http://localhost:8080/api/business/claims/2/close-report
+
+# Несовпадающие категории (вещь 3 — Прочее, отчёт 1 — Сумки) → 409 Conflict
+curl.exe -X POST "http://localhost:8080/api/business/claims?foundItemId=3&lossReportId=1"
+
+# Несуществующая вещь → 404 Not Found
+curl.exe -X POST "http://localhost:8080/api/business/claims?foundItemId=999&lossReportId=1"
+
+# Несуществующий пользователь → 404, пустое тело (норма)
+curl.exe http://localhost:8080/api/users/999

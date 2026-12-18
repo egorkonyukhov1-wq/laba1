@@ -4,6 +4,7 @@ import konukhov.laba1.model.User;
 import konukhov.laba1.repository.LossReportRepository;
 import konukhov.laba1.repository.UserRepository;
 import org.springframework.stereotype.Service;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -23,15 +24,9 @@ public class UserService {
 
     public Optional<User> update(Long id, User updated) {
         return repository.findById(id).map(existing -> {
-            if (updated.getName() != null) {
-                existing.setName(updated.getName());
-            }
-            if (updated.getEmail() != null) {
-                existing.setEmail(updated.getEmail());
-            }
-            if (updated.getPhone() != null) {
-                existing.setPhone(updated.getPhone());
-            }
+            if (updated.getName() != null) existing.setName(updated.getName());
+            if (updated.getEmail() != null) existing.setEmail(updated.getEmail());
+            if (updated.getPhone() != null) existing.setPhone(updated.getPhone());
             return repository.save(existing);
         });
     }

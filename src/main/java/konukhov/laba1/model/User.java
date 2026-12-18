@@ -1,6 +1,12 @@
 package konukhov.laba1.model;
 
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "users")
 public class User {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
     private String email;
@@ -10,6 +16,7 @@ public class User {
     public User(Long id, String name, String email, String phone) {
         this.id = id; this.name = name; this.email = email; this.phone = phone;
     }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getName() { return name; }
